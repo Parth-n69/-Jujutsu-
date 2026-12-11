@@ -954,7 +954,7 @@
             bgGradient: 'linear-gradient(135deg, #181405, #241d08, #141005)',
             kanji: '七',
             kanjiLabel: 'Ratio',
-            image: null,
+            image: 'assets/char_nanami.jpg',
             desc: 'A former salaryman turned Grade 1 sorcerer who treats jujutsu work strictly by the clock. Using his Ratio Technique, Nanami forces a critical weak point at the 7:3 division of any target, reinforced by his Overtime binding vow.',
             stats: { power: 83, speed: 80, technique: 84, durability: 82, intelligence: 91 },
         },
@@ -972,7 +972,7 @@
             bgGradient: 'linear-gradient(135deg, #0c1118, #151e29, #0b0f16)',
             kanji: '天',
             kanjiLabel: 'Restriction',
-            image: null,
+            image: 'assets/char_toji.jpg',
             desc: 'Born without a drop of cursed energy, Toji achieved peak superhuman physique through a complete Heavenly Restriction. Wielding Special Grade cursed tools stored in an inventory curse, he could overpower even Special Grade sorcerers.',
             stats: { power: 94, speed: 97, technique: 78, durability: 92, intelligence: 89 },
         },
@@ -990,7 +990,7 @@
             bgGradient: 'linear-gradient(135deg, #160924, #220d36, #12071e)',
             kanji: '呪',
             kanjiLabel: 'Swarm',
-            image: null,
+            image: 'assets/char_geto.jpg',
             desc: "Once Gojo Satoru's closest friend and fellow Special Grade sorcerer, Geto broke under the burden of absorbing curses and turned against non-sorcerers. His Cursed Spirit Manipulation lets him absorb and command thousands of curses at once.",
             stats: { power: 90, speed: 84, technique: 94, durability: 82, intelligence: 93 },
         },
@@ -1009,7 +1009,7 @@
             bgGradient: 'linear-gradient(135deg, #06131f, #0a1f33, #07111c)',
             kanji: '愛',
             kanjiLabel: 'Pure Love',
-            image: null,
+            image: 'assets/char_yuta.jpg',
             desc: 'One of only four modern Special Grade sorcerers, Yuta commands boundless cursed energy and fights alongside Rika. Through his Copy technique, he stores and wields copied cursed techniques inside his Domain.',
             stats: { power: 95, speed: 91, technique: 96, durability: 88, intelligence: 91 },
         },
@@ -1028,7 +1028,7 @@
             bgGradient: 'linear-gradient(135deg, #051812, #09261d, #04120e)',
             kanji: '鬼',
             kanjiLabel: 'Fierce',
-            image: null,
+            image: 'assets/char_maki.jpg',
             desc: "Cast aside by the Zenin clan for lacking cursed energy, Maki trained relentlessly in cursed tools. After shedding all remaining cursed energy, she attained Toji's level of Heavenly Restriction and perceives the soul of everything around her.",
             stats: { power: 93, speed: 96, technique: 76, durability: 92, intelligence: 85 },
         },
@@ -1046,7 +1046,7 @@
             bgGradient: 'linear-gradient(135deg, #1b0608, #2b0a0d, #140507)',
             kanji: '血',
             kanjiLabel: 'Blood',
-            image: null,
+            image: 'assets/char_choso.jpg',
             desc: 'Eldest of the Cursed Womb: Death Paintings, Choso combines human-curse physiology with mastery of Blood Manipulation, firing supersonic Piercing Blood without risking blood loss.',
             stats: { power: 86, speed: 84, technique: 89, durability: 85, intelligence: 82 },
         },
@@ -1064,7 +1064,7 @@
             bgGradient: 'linear-gradient(135deg, #1c0d04, #2a1407, #140903)',
             kanji: '拍',
             kanjiLabel: 'Applause',
-            image: null,
+            image: 'assets/char_todo.jpg',
             desc: "Kyoto Jujutsu High's powerhouse Grade 1 sorcerer and Yuji's self-proclaimed best friend. With a single clap, Boogie Woogie swaps the positions of any two targets imbued with cursed energy, creating chaotic, unreadable teamwork.",
             stats: { power: 88, speed: 87, technique: 90, durability: 88, intelligence: 95 },
         },
@@ -1082,7 +1082,7 @@
             bgGradient: 'linear-gradient(135deg, #101218, #1c2029, #0c0e14)',
             kanji: '骸',
             kanjiLabel: 'Three Cores',
-            image: null,
+            image: 'assets/char_panda.jpg',
             desc: 'Created by Principal Masamichi Yaga, Panda is a sentient cursed corpse housing three distinct soul cores — Balance (Panda), Gorilla (unblockable Drumming Beat), and his sister Triceratops core.',
             stats: { power: 79, speed: 75, technique: 74, durability: 86, intelligence: 80 },
         },
@@ -1496,7 +1496,7 @@
             tryPlayDomainAudio(cfg.audioSrc);
         }
 
-        const visualDelay = (enable && !prefersReducedMotion) ? 260 : 0;
+        const visualDelay = (enable && !prefersReducedMotion) ? 180 : 0;
         domainTimer = setTimeout(() => {
             domainTimer = null;
 
@@ -1509,56 +1509,28 @@
                 domainToggle.textContent = enable ? '解域' : '領域展開';
             }
 
-            const fadeDur = prefersReducedMotion ? 0 : 1.0;
-            Object.values(envLayers).forEach(el => { if (el) gsap.killTweensOf(el); });
+            const fadeDur = prefersReducedMotion ? 0 : 0.7;
+            const activeEnvEl = envLayers[currentEnv];
+            if (activeEnvEl) gsap.killTweensOf(activeEnvEl);
             if (domainOverride) gsap.killTweensOf(domainOverride);
 
             if (enable) {
-                Object.values(envLayers).forEach(el => {
-                    if (el) gsap.to(el, { opacity: 0, duration: fadeDur, ease: 'power2.inOut' });
-                });
-                if (domainOverride) gsap.to(domainOverride, { opacity: 1, duration: fadeDur, ease: 'power2.inOut' });
+                if (activeEnvEl) gsap.to(activeEnvEl, { opacity: 0, duration: fadeDur, ease: 'power2.out' });
+                if (domainOverride) gsap.to(domainOverride, { opacity: 1, duration: fadeDur, ease: 'power2.out' });
             } else {
-                if (domainOverride) gsap.to(domainOverride, { opacity: 0, duration: fadeDur, ease: 'power2.inOut' });
-                Object.entries(envLayers).forEach(([k, el]) => {
-                    if (el) gsap.to(el, { opacity: k === currentEnv ? 1 : 0, duration: fadeDur, ease: 'power2.inOut' });
-                });
+                if (domainOverride) gsap.to(domainOverride, { opacity: 0, duration: fadeDur, ease: 'power2.out' });
+                if (activeEnvEl) gsap.to(activeEnvEl, { opacity: 1, duration: fadeDur, ease: 'power2.out' });
             }
 
             if (!prefersReducedMotion) {
                 const flash = document.createElement('div');
                 flash.style.cssText = `position:fixed;inset:0;z-index:99997;pointer-events:none;background:${enable ? cfg.flashColor : 'rgba(139,92,246,0.15)'};`;
                 document.body.appendChild(flash);
-                gsap.to(flash, { opacity: 0, duration: 1.1, ease: 'power2.out', onComplete: () => flash.remove() });
-
-                if (enable && cfg.shake) {
-                    gsap.to(document.body, {
-                        x: () => (Math.random() - 0.5) * 10, y: () => (Math.random() - 0.5) * 10,
-                        duration: 0.05, repeat: 8, yoyo: true, ease: 'none',
-                        onComplete: () => gsap.set(document.body, { clearProps: 'x,y' }),
-                    });
-                }
+                gsap.to(flash, { opacity: 0, duration: 0.75, ease: 'power2.out', onComplete: () => flash.remove() });
             }
 
             for (let i = 0; i < particles.length; i++) particles[i].reset();
             for (let i = 0; i < globalParticles.length; i++) globalParticles[i].reset(true);
-
-            if (heroVideo) {
-                const source = heroVideo.querySelector('source');
-                const targetVideo = enable
-                    ? cfg.videoSrc
-                    : 'https://cdn.pixabay.com/video/2024/02/09/200038-911362498_large.mp4';
-                if (source && source.src !== targetVideo) {
-                    source.src = targetVideo;
-                    hideHeroFallback();
-                    heroVideo.load();
-                    if (heroInView) {
-                        heroVideo.play().catch((err) => {
-                            if (err && err.name !== 'AbortError') showHeroFallback();
-                        });
-                    }
-                }
-            }
         }, visualDelay);
     }
 
