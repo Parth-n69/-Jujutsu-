@@ -69,7 +69,6 @@ body {
     color: var(--c-bone);
     overflow-x: hidden;
     font-family: 'Inter', system-ui, sans-serif;
-    transition: color 0.4s ease;
     cursor: auto;
 }
 
@@ -91,23 +90,12 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     opacity: 0;
-    transition: opacity 0.3s ease;
-    will-change: opacity;
 }
 
 .env-layer img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-
-/* Dagon domain ocean overlay effects */
-#env-dagon-overlay {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    z-index: 2;
 }
 
 /* Domain override layer */
@@ -118,11 +106,6 @@ body {
     z-index: 10;
     background: linear-gradient(180deg, #1a0505 0%, #0f0000 30%, #200808 60%, #0a0000 100%);
     pointer-events: none;
-    transition: opacity 1s ease;
-}
-
-.domain-expanded #env-domain-override {
-    opacity: 1;
 }
 
 /* ========== GLOBAL PARTICLE CANVAS ========== */
@@ -149,6 +132,7 @@ body {
     inset: 0;
     z-index: 0;
     overflow: hidden;
+    will-change: transform;
 }
 
 .hero-video-wrap video,
@@ -272,20 +256,22 @@ body {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 0;
-    height: 0;
     border-radius: 50%;
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(0);
     opacity: 0;
     pointer-events: none;
     z-index: 10;
 }
 
 .black-flash-effect {
+    width: 500px;
+    height: 500px;
     background: radial-gradient(circle, #000 0%, #dc2626 30%, #000 60%, transparent 100%);
 }
 
 .domain-ripple {
+    width: 600px;
+    height: 600px;
     border: 2px solid color-mix(in srgb, var(--c-accent) 60%, transparent);
 }
 
@@ -312,8 +298,14 @@ body {
     position: relative;
     overflow: hidden;
     cursor: pointer;
-    transition: transform 0.3s ease;
     transform-style: preserve-3d;
+}
+
+.char-card:focus-visible,
+.clan-card:focus-visible,
+.grade-tier:focus-visible {
+    outline: 2px solid var(--c-accent-glow);
+    outline-offset: 3px;
 }
 
 .char-card::after {
@@ -397,6 +389,9 @@ body {
     background: rgba(10, 10, 15, 0.92);
     backdrop-filter: blur(12px);
     opacity: 0;
+}
+
+.char-modal.active .char-modal-backdrop {
     will-change: opacity;
 }
 
@@ -409,8 +404,11 @@ body {
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--c-accent) transparent;
-    will-change: transform, opacity;
     transform: translate3d(0, 0, 0);
+}
+
+.char-modal.active .char-modal-content {
+    will-change: transform, opacity;
 }
 
 /* ========== SHIBUYA MAP ========== */
@@ -609,57 +607,13 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    width: 0%;
+    width: 100%;
     height: 3px;
     background: linear-gradient(90deg, var(--c-accent), var(--c-crimson), var(--c-accent));
     z-index: 100001;
-    transition: width 0.1s linear;
-}
-
-/* ========== NOISE OVERLAY ========== */
-.noise-overlay {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 99998;
-    opacity: 0.03;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-}
-
-/* ========== LOADING SCREEN ========== */
-.loading-screen {
-    position: fixed;
-    inset: 0;
-    background: #0a0a0f;
-    z-index: 999999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-}
-
-.loading-kanji {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 4rem;
-    color: var(--c-accent);
-    animation: flicker 1.5s infinite;
-}
-
-.loading-bar {
-    width: 200px;
-    height: 2px;
-    background: #1a1a2e;
-    margin-top: 2rem;
-    border-radius: 1px;
-    overflow: hidden;
-}
-
-.loading-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--c-accent), var(--c-crimson));
-    transition: width 0.3s ease;
+    transform: scaleX(0);
+    transform-origin: left;
+    will-change: transform;
 }
 
 /* ========== TIMELINE ========== */
@@ -723,32 +677,90 @@ body {
     transform: scale(1.1);
 }
 
-/* ========== TEXT SCRAMBLE ========== */
-.scramble-text {
-    display: inline-block;
+/* ========== DAGON DOMAIN THEME ========== */
+#dagon-domain {
+    --dagon-eyebrow: #0ea5e9;
+    --dagon-title: #0c4a6e;
+    --dagon-accent: #0369a1;
+    --dagon-text: #1e293b;
+    --dagon-muted: #334155;
+    --dagon-card-bg: rgba(255, 255, 255, 0.22);
+    --dagon-card-border: rgba(14, 165, 233, 0.28);
+    --dagon-icon-bg: rgba(14, 165, 233, 0.15);
+    --dagon-icon-border: rgba(14, 165, 233, 0.3);
+    --dagon-badge-bg: rgba(14, 165, 233, 0.15);
+    --dagon-badge-color: #0284c7;
+    --dagon-badge-border: rgba(14, 165, 233, 0.35);
+    --dagon-badge-alt-bg: rgba(6, 182, 212, 0.15);
+    --dagon-badge-alt-color: #0e7490;
+    --dagon-badge-alt-border: rgba(6, 182, 212, 0.35);
 }
 
-.scramble-text .char {
-    display: inline-block;
-    transition: opacity 0.05s;
+.domain-expanded #dagon-domain {
+    --dagon-eyebrow: var(--c-crimson-glow);
+    --dagon-title: var(--c-bone);
+    --dagon-accent: var(--c-crimson-glow);
+    --dagon-text: var(--c-ash);
+    --dagon-muted: var(--c-ash);
+    --dagon-card-bg: rgba(20, 8, 8, 0.72);
+    --dagon-card-border: rgba(220, 38, 38, 0.25);
+    --dagon-icon-bg: rgba(220, 38, 38, 0.12);
+    --dagon-icon-border: rgba(220, 38, 38, 0.3);
+    --dagon-badge-bg: rgba(220, 38, 38, 0.15);
+    --dagon-badge-color: var(--c-crimson-glow);
+    --dagon-badge-border: rgba(220, 38, 38, 0.3);
+    --dagon-badge-alt-bg: rgba(220, 38, 38, 0.12);
+    --dagon-badge-alt-color: var(--c-crimson-glow);
+    --dagon-badge-alt-border: rgba(220, 38, 38, 0.3);
 }
 
-/* ========== DAGON DOMAIN MARINE LIFE ========== */
-.marine-creature {
-    position: absolute;
-    opacity: 0;
-    transition: opacity 1s ease;
-    pointer-events: none;
+.dagon-eyebrow {
+    color: var(--dagon-eyebrow);
 }
 
-.marine-creature svg {
-    filter: drop-shadow(0 0 10px rgba(100, 200, 255, 0.3));
+.dagon-title {
+    color: var(--dagon-title);
+}
+
+.dagon-accent {
+    color: var(--dagon-accent);
+}
+
+.dagon-text {
+    color: var(--dagon-text);
+}
+
+.dagon-muted {
+    color: var(--dagon-muted);
+}
+
+.dagon-divider {
+    background: linear-gradient(90deg, transparent, var(--dagon-eyebrow), transparent);
+}
+
+.dagon-card {
+    background: var(--dagon-card-bg);
+    border: 1px solid var(--dagon-card-border);
+}
+
+.dagon-icon-box {
+    background: var(--dagon-icon-bg);
+    border: 1px solid var(--dagon-icon-border);
+}
+
+.dagon-badge {
+    background: var(--dagon-badge-bg);
+    color: var(--dagon-badge-color);
+    border: 1px solid var(--dagon-badge-border);
+}
+
+.dagon-badge-alt {
+    background: var(--dagon-badge-alt-bg);
+    color: var(--dagon-badge-alt-color);
+    border: 1px solid var(--dagon-badge-alt-border);
 }
 
 /* ========== DOMAIN OVERRIDE MALEVOLENT SHRINE ========== */
-.domain-expanded #env-domain-override {
-    opacity: 1 !important;
-}
 
 .domain-shrine-texture {
     position: absolute;
@@ -876,8 +888,10 @@ body {
     }
 
     .energy-particle,
-    .marine-creature,
-    .shatter-piece {
+    .shatter-piece,
+    #global-particle-canvas,
+    #hero-canvas,
+    #dagon-marine-canvas {
         display: none !important;
     }
 }
