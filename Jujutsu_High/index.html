@@ -20,7 +20,7 @@
     <meta property="og:title" content="The Jujutsu Compendium — A Jujutsu Kaisen Fan Experience">
     <meta property="og:description"
         content="Enter the hidden world of Curses and Jujutsu Sorcerers. An immersive fan-built compendium exploring the dark universe of Jujutsu Kaisen.">
-    <meta property="og:image" content="/assets/hero_bg.png">
+    <meta property="og:image" content="https://jujutsu-compendium.netlify.app/assets/hero_bg.png">
 
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
@@ -28,12 +28,16 @@
     <meta property="twitter:title" content="The Jujutsu Compendium — A Jujutsu Kaisen Fan Experience">
     <meta property="twitter:description"
         content="Enter the hidden world of Curses and Jujutsu Sorcerers. An immersive fan-built compendium exploring the dark universe of Jujutsu Kaisen.">
-    <meta property="twitter:image" content="/assets/hero_bg.png">
+    <meta property="twitter:image" content="https://jujutsu-compendium.netlify.app/assets/hero_bg.png">
 
-    <!-- Favicon -->
+    <!-- Favicon & PWA Manifest -->
     <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon_32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
 
+    <!-- PRODUCTION NOTE: Replace Tailwind Play CDN below with a pre-built CSS file before deploying to production:
+         npx tailwindcss -i input.css -o tailwind.min.css --minify
+         and replace these two <script> tags with <link rel="stylesheet" href="tailwind.min.css"> -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -90,6 +94,15 @@
 
 <body class="antialiased">
 
+    <!-- ==================== LOADING SCREEN ==================== -->
+    <div id="loading-screen" class="loading-screen" aria-hidden="true">
+        <div class="loading-kanji">呪</div>
+        <p class="text-[10px] tracking-[0.35em] uppercase font-display text-[var(--c-ash)] mt-2">Expanding Barrier</p>
+        <div class="loading-bar">
+            <div id="loading-fill" class="loading-fill"></div>
+        </div>
+    </div>
+
     <!-- ========== FIXED CONTEXTUAL ENVIRONMENT ENGINE ========== -->
     <!-- PERF: Only default + hero layers rendered in HTML. Other env images are deferred via JS post-load. -->
     <div id="env-bg-container">
@@ -98,7 +111,7 @@
             style="opacity:1; background: linear-gradient(180deg, #0a0a0f 0%, #0d0d18 50%, #0a0a0f 100%);"></div>
         <!-- Layer 1: Hero — loaded immediately (above the fold) -->
         <div class="env-layer" id="env-hero">
-            <img src="assets/hero_bg.webp" alt="JJK Atmosphere"
+            <img src="assets/hero_bg.webp" alt="JJK Atmosphere" width="1024" height="1024" decoding="async"
                 style="filter: brightness(0.3) contrast(1.2) saturate(0.8);" fetchpriority="high">
         </div>
         <!-- Layer 2: Timeline — DEFERRED (injected by JS after load) -->
@@ -113,15 +126,13 @@
         </div>
         <!-- Layer 6: World/Map — DEFERRED -->
         <div class="env-layer" id="env-world"></div>
-        <!-- Domain Override: Malevolent Shrine (CSS-only, zero network cost) -->
+        <!-- Domain Override: Malevolent Shrine / Unlimited Void / Chimera Shadow Garden -->
         <div id="env-domain-override">
             <div class="domain-shrine-texture"></div>
-            <div
-                style="position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(220,38,38,0.15) 0%, rgba(15,5,5,0.9) 70%);">
-            </div>
-            <div
-                style="position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(127,29,29,0.03) 2deg, transparent 4deg);animation:shrineShift 30s linear infinite;">
-            </div>
+            <div class="domain-void-noise"></div>
+            <div class="domain-shadow-texture"></div>
+            <div class="domain-radial-overlay"></div>
+            <div class="domain-conic-overlay"></div>
         </div>
     </div>
 
@@ -134,7 +145,7 @@
 
     <!-- ==================== AUDIO ELEMENTS ==================== -->
     <audio id="bg-audio" loop preload="none">
-        <source src="assets/gojo's_domian.mp3" type="audio/mpeg">
+        <source src="assets/gojo-domain.mp3" type="audio/mpeg">
     </audio>
     <audio id="ryoiki-tenkai-audio" preload="none">
         <source src="assets/domain-expansion-sukuna.mp3" type="audio/mpeg">
@@ -143,24 +154,33 @@
     <!-- ==================== FIXED TOP NAV BAR ==================== -->
     <header id="top-nav" class="fixed top-0 left-0 w-full z-[99990] opacity-0">
         <div
-            class="flex items-center justify-between px-6 md:px-10 py-4 bg-[var(--c-void)]/70 backdrop-blur-xl border-b border-[var(--c-accent)]/5">
+            class="flex items-center justify-between px-4 sm:px-6 md:px-10 py-4 bg-[var(--c-void)]/70 backdrop-blur-xl border-b border-[var(--c-accent)]/5">
             <a href="#hero"
                 class="font-heading text-xl md:text-2xl text-[var(--c-bone)] tracking-wider hover:text-[var(--c-accent-glow)] transition-colors duration-300">
                 jujutsu <span class="text-[var(--c-accent)]">COMPENDIUM</span>
             </a>
-            <nav class="hidden md:flex items-center gap-8">
+            <nav class="hidden md:flex items-center gap-6 lg:gap-7">
                 <a href="#story"
-                    class="nav-link text-[10px] tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Timeline</a>
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Timeline</a>
                 <a href="#powers"
-                    class="nav-link text-[10px] tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Techniques</a>
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Techniques</a>
+                <a href="#black-flash-game"
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Black Flash</a>
                 <a href="#characters"
-                    class="nav-link text-[10px] tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Sorcerers</a>
-                <a href="#dagon-domain"
-                    class="nav-link text-[10px] tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Dagon</a>
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Sorcerers</a>
+                <a href="#sorcerer-quiz"
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Quiz</a>
+                <a href="#versus-mode"
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Versus</a>
                 <a href="#world"
-                    class="nav-link text-[10px] tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">World</a>
+                    class="nav-link text-[10px] tracking-[0.22em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">World</a>
             </nav>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 md:gap-2.5">
+                <button type="button" id="spoiler-toggle"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--c-accent)]/25 text-[10px] font-display tracking-[0.14em] uppercase text-[var(--c-ash)] hover:text-[var(--c-bone)] hover:border-[var(--c-accent)]/60 transition-colors duration-300"
+                    aria-pressed="false" title="Toggle late-arc manga spoilers">
+                    Spoilers: Blur
+                </button>
                 <button type="button" id="audio-toggle"
                     class="audio-btn w-9 h-9 rounded-full border border-[var(--c-accent)]/20 flex items-center justify-center hover:border-[var(--c-accent)]/50 transition-all duration-300"
                     aria-label="Toggle audio" title="Toggle ambient audio">
@@ -171,11 +191,59 @@
                         <div class="eq-bar" style="height:8px"></div>
                     </div>
                 </button>
-                <button type="button" id="domain-toggle" class="domain-toggle" aria-label="Toggle Domain Expansion mode">
-                    領域展開
+                <div class="flex items-center gap-1.5">
+                    <select id="domain-select" aria-label="Select Domain Expansion"
+                        class="domain-select hidden sm:block bg-[var(--c-abyss)]/90 border border-[var(--c-accent)]/30 rounded-full px-2.5 py-1.5 text-[10px] font-display tracking-wider uppercase text-[var(--c-bone)] focus:outline-none focus:border-[var(--c-accent)]">
+                        <option value="sukuna">Malevolent Shrine</option>
+                        <option value="gojo">Unlimited Void</option>
+                        <option value="megumi">Chimera Shadow</option>
+                    </select>
+                    <button type="button" id="domain-toggle" class="domain-toggle" aria-label="Toggle Domain Expansion mode">
+                        領域展開
+                    </button>
+                </div>
+                <button type="button" id="mobile-menu-toggle"
+                    class="md:hidden w-9 h-9 rounded-full border border-[var(--c-accent)]/20 flex items-center justify-center text-[var(--c-bone)] hover:border-[var(--c-accent)]/50 transition-colors duration-300"
+                    aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                        aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
                 </button>
             </div>
         </div>
+        <nav id="mobile-menu" aria-label="Mobile navigation"
+            class="md:hidden hidden flex-col gap-1 px-6 py-4 bg-[var(--c-void)]/95 backdrop-blur-xl border-b border-[var(--c-accent)]/15">
+            <a href="#story"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Timeline</a>
+            <a href="#powers"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Techniques</a>
+            <a href="#black-flash-game"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Black Flash Game</a>
+            <a href="#characters"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Sorcerers</a>
+            <a href="#sorcerer-quiz"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Quiz</a>
+            <a href="#versus-mode"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Versus</a>
+            <a href="#dagon-domain"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">Dagon</a>
+            <a href="#world"
+                class="mobile-nav-link py-2 text-xs tracking-[0.25em] uppercase font-display text-[var(--c-ash)] hover:text-[var(--c-accent-glow)] transition-colors duration-300">World</a>
+            <div class="pt-3 mt-2 border-t border-[var(--c-accent)]/10 flex flex-wrap items-center justify-between gap-2">
+                <select id="mobile-domain-select" aria-label="Select Domain Expansion"
+                    class="bg-[var(--c-abyss)] border border-[var(--c-accent)]/30 rounded-full px-3 py-1.5 text-[10px] font-display tracking-wider uppercase text-[var(--c-bone)]">
+                    <option value="sukuna">Malevolent Shrine</option>
+                    <option value="gojo">Unlimited Void</option>
+                    <option value="megumi">Chimera Shadow</option>
+                </select>
+                <button type="button" id="mobile-spoiler-toggle"
+                    class="px-3 py-1.5 rounded-full border border-[var(--c-accent)]/25 text-[10px] font-display tracking-[0.14em] uppercase text-[var(--c-ash)]"
+                    aria-pressed="false">
+                    Spoilers: Blur
+                </button>
+            </div>
+        </nav>
     </header>
 
     <!-- ==================== SIDE NAV DOTS ==================== -->
@@ -185,7 +253,10 @@
             <button type="button" class="nav-dot active" data-section="hero" aria-label="Hero section"></button>
             <button type="button" class="nav-dot" data-section="story" aria-label="Timeline section"></button>
             <button type="button" class="nav-dot" data-section="powers" aria-label="Powers section"></button>
+            <button type="button" class="nav-dot" data-section="black-flash-game" aria-label="Black Flash game section"></button>
             <button type="button" class="nav-dot" data-section="characters" aria-label="Characters section"></button>
+            <button type="button" class="nav-dot" data-section="sorcerer-quiz" aria-label="Quiz section"></button>
+            <button type="button" class="nav-dot" data-section="versus-mode" aria-label="Versus mode section"></button>
             <button type="button" class="nav-dot" data-section="dagon-domain" aria-label="Dagon Domain section"></button>
             <button type="button" class="nav-dot" data-section="world" aria-label="World section"></button>
         </div>
@@ -198,13 +269,15 @@
     <!-- HERO SECTION: THE VEIL — VIDEO BACKGROUND                                             -->
     <!-- ====================================================================================  -->
     <section id="hero" class="relative w-full h-screen flex items-center justify-center overflow-hidden">
+        <meta itemprop="description" content="The Veil — atmospheric hero showcase introducing The Jujutsu Compendium.">
         <div class="hero-video-wrap">
             <video id="hero-video" autoplay muted loop playsinline poster="assets/hero_bg.webp"
                 class="w-full h-full object-cover">
                 <source src="https://cdn.pixabay.com/video/2024/02/09/200038-911362498_large.mp4" type="video/mp4">
             </video>
             <div id="hero-fallback" class="hero-fallback absolute inset-0" style="display:none;">
-                <img src="assets/hero_bg.webp" alt="Hero Background" class="w-full h-full object-cover">
+                <img src="assets/hero_bg.webp" alt="Hero Background" width="1024" height="1024"
+                    loading="lazy" decoding="async" class="w-full h-full object-cover">
             </div>
             <div class="hero-overlay"></div>
         </div>
@@ -217,6 +290,10 @@
             <h1 class="hero-title" id="hero-title">THE<br>JUJUTSU<br>COMPENDIUM</h1>
             <p class="hero-subtitle text-[var(--c-accent-glow)] text-xs md:text-sm mt-6 opacity-0" id="hero-sub-bottom">
                 Curses. Sorcery. Domain Expansion.
+            </p>
+            <p class="inline-block mt-6 px-4 py-1.5 rounded-full border border-[var(--c-crimson)]/30 bg-[var(--c-void)]/60 text-[var(--c-ash)] text-[10px] md:text-xs tracking-[0.18em] uppercase font-display opacity-0"
+                id="hero-spoiler" role="note">
+                <span class="text-[var(--c-crimson-glow)] font-semibold">Spoiler Notice:</span> Contains Jujutsu Kaisen &amp; Shibuya Incident story spoilers
             </p>
         </div>
         <div class="absolute bottom-8 left-1/2 z-10 flex flex-col items-center gap-2 opacity-0" id="scroll-indicator"
@@ -235,6 +312,7 @@
     <!-- STORY SECTION: THE SHIBUYA TIMELINE                                                    -->
     <!-- ====================================================================================  -->
     <section id="story" class="relative py-28 md:py-40 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="Story Chronicle — major Jujutsu Kaisen arcs from Ryomen Sukuna's incarnation through Shibuya, the Culling Game, and Shinjuku.">
         <div class="max-w-5xl mx-auto px-6 md:px-12">
             <div class="text-center mb-20 md:mb-28">
                 <p class="font-display text-[var(--c-accent)] tracking-[0.4em] uppercase text-xs mb-3 story-reveal">
@@ -320,7 +398,7 @@
                     </div>
                 </div>
                 <!-- PHASE 3 -->
-                <div class="relative grid md:grid-cols-2 gap-8 md:gap-16 items-start">
+                <div class="relative grid md:grid-cols-2 gap-8 md:gap-16 items-start mb-24 md:mb-36">
                     <div class="timeline-node top-2 hidden md:block"></div>
                     <div class="story-reveal md:text-right md:pr-12">
                         <div class="timeline-phase-badge mb-4"
@@ -360,6 +438,81 @@
                         </div>
                     </div>
                 </div>
+                <!-- PHASE 4 (LATE-ARC SPOILER) -->
+                <div class="relative grid md:grid-cols-2 gap-8 md:gap-16 items-start mb-24 md:mb-36">
+                    <div class="timeline-node top-2 hidden md:block"></div>
+                    <div class="story-reveal md:order-2 md:pl-12">
+                        <div class="timeline-phase-badge mb-4">Phase 04 — Late-Arc</div>
+                        <h3 class="font-display text-2xl md:text-3xl text-[var(--c-bone)] mb-4 tracking-wide scramble-heading"
+                            data-final="The Culling Game">The Culling Game</h3>
+                        <div class="spoiler-content rounded-xl p-1" tabindex="0" role="button"
+                            aria-label="Reveal Culling Game spoiler">
+                            <p class="text-[var(--c-ash)] leading-relaxed text-sm md:text-base mb-4">Orchestrated by
+                                <span class="text-[var(--c-accent-glow)] font-semibold">Kenjaku</span>, ten colonies
+                                across Japan were sealed by barriers into a nationwide battle royale of awakened modern
+                                sorcerers and reincarnated legends from the past.</p>
+                            <p class="text-[var(--c-ash)] leading-relaxed text-sm md:text-base">Yuji, Megumi, Yuta, and
+                                Maki fought to gather points, add rules, and rescue Tsumiki while unsealing Gojo — until
+                                Sukuna seized Megumi's body and turned the Ten Shadows against Jujutsu High.</p>
+                        </div>
+                    </div>
+                    <div class="story-reveal md:order-1 md:text-right md:pr-12">
+                        <div class="spoiler-content bg-[var(--c-charcoal)]/40 border border-[var(--c-accent)]/15 rounded-xl p-6 backdrop-blur-sm"
+                            tabindex="0" role="button" aria-label="Reveal Culling Game card spoiler">
+                            <div class="text-6xl md:text-7xl font-heading text-[var(--c-accent)]/20 mb-2">肆</div>
+                            <p class="text-[var(--c-ash)]/70 text-xs tracking-wider uppercase font-display">Arc 04 —
+                                "Culling Game"</p>
+                            <p class="text-[var(--c-ash)] text-sm mt-3">Ten barriers. Reincarnated sorcerers. Maki's
+                                complete awakening and Sukuna's vessel transfer reshaped the battlefield.</p>
+                            <div class="flex gap-2 mt-4 flex-wrap justify-end md:justify-start">
+                                <span
+                                    class="text-[10px] uppercase tracking-wider bg-[var(--c-accent)]/10 text-[var(--c-accent-glow)] px-3 py-1 rounded-full border border-[var(--c-accent)]/20">Colonies
+                                    Active</span>
+                                <span
+                                    class="text-[10px] uppercase tracking-wider bg-[var(--c-crimson)]/10 text-[var(--c-crimson-glow)] px-3 py-1 rounded-full border border-[var(--c-crimson)]/20">Meguna
+                                    Awakens</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- PHASE 5 (LATE-ARC SPOILER) -->
+                <div class="relative grid md:grid-cols-2 gap-8 md:gap-16 items-start">
+                    <div class="timeline-node top-2 hidden md:block"></div>
+                    <div class="story-reveal md:text-right md:pr-12">
+                        <div class="timeline-phase-badge mb-4"
+                            style="border-color: rgba(220,38,38,0.4); color: #ef4444;">Phase 05 — Decisive Battle</div>
+                        <h3 class="font-display text-2xl md:text-3xl text-[var(--c-bone)] mb-4 tracking-wide scramble-heading"
+                            data-final="The Shinjuku Showdown">The Shinjuku Showdown</h3>
+                        <div class="spoiler-content rounded-xl p-1" tabindex="0" role="button"
+                            aria-label="Reveal Shinjuku Showdown spoiler">
+                            <p class="text-[var(--c-ash)] leading-relaxed text-sm md:text-base mb-4">Unsealed from the
+                                Prison Realm, <span class="text-[#3b82f6] font-semibold">Gojo Satoru</span> clashed
+                                directly with <span class="text-[#dc2626] font-semibold">Ryomen Sukuna</span> in a
+                                battle of Domain clashes that pushed sorcery beyond its known limits.</p>
+                            <p class="text-[var(--c-ash)] leading-relaxed text-sm md:text-base">In the aftermath, every
+                                surviving sorcerer — Yuta, Yuji, Maki, Choso, and Todo — threw everything into a
+                                relentless gauntlet inside Shinjuku to end the King of Curses once and for all.</p>
+                        </div>
+                    </div>
+                    <div class="story-reveal md:pl-12">
+                        <div class="spoiler-content bg-gradient-to-br from-[var(--c-charcoal)]/60 to-[var(--c-blood)]/20 border border-[var(--c-crimson)]/25 rounded-xl p-6 backdrop-blur-sm"
+                            tabindex="0" role="button" aria-label="Reveal Shinjuku Showdown card spoiler">
+                            <div class="text-6xl md:text-7xl font-heading text-[var(--c-crimson-glow)]/20 mb-2">伍</div>
+                            <p class="text-[var(--c-ash)]/70 text-xs tracking-wider uppercase font-display">Arc 05 —
+                                "Shinjuku Showdown"</p>
+                            <p class="text-[var(--c-ash)] text-sm mt-3">The strongest of the modern era versus the King
+                                of Curses — followed by Jujutsu High's all-out final stand.</p>
+                            <div class="flex gap-2 mt-4 flex-wrap">
+                                <span
+                                    class="text-[10px] uppercase tracking-wider bg-[#3b82f6]/15 text-[#3b82f6] px-3 py-1 rounded-full border border-[#3b82f6]/30">Strongest
+                                    vs Strongest</span>
+                                <span
+                                    class="text-[10px] uppercase tracking-wider bg-[var(--c-crimson)]/15 text-[var(--c-crimson-glow)] px-3 py-1 rounded-full border border-[var(--c-crimson)]/30">Final
+                                    Gauntlet</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -370,6 +523,7 @@
     <!-- CURSED POWER SYSTEM                                                                    -->
     <!-- ====================================================================================  -->
     <section id="powers" class="relative py-28 md:py-40 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="Cursed Power System — breakdown of Cursed Energy, Innate Techniques, Black Flash, and Domain Expansion.">
         <div class="max-w-6xl mx-auto px-6 md:px-12">
             <div class="text-center mb-20">
                 <p
@@ -530,12 +684,64 @@
     <div class="section-slash"></div>
 
     <!-- ====================================================================================  -->
-    <!-- CHARACTERS: THE SORCERERS & THE CURSES                                                 -->
-    <!-- PERF: All img tags use loading="lazy" decoding="async" + Fandom scaled URLs             -->
+    <!-- BLACK FLASH MINI-GAME                                                                  -->
+    <!-- ====================================================================================  -->
+    <section id="black-flash-game" class="relative py-24 md:py-36 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="Black Flash Trial — interactive timing mini-game challenging streak speed and precision.">
+        <div class="max-w-4xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-12">
+                <p class="font-display text-[var(--c-crimson-glow)] tracking-[0.4em] uppercase text-xs mb-3 power-reveal">
+                    0.000001s Timing</p>
+                <h2 class="font-heading text-5xl md:text-7xl text-[var(--c-bone)] power-reveal scramble-heading"
+                    data-final="BLACK FLASH TRIAL">BLACK FLASH<br>TRIAL</h2>
+                <p class="text-[var(--c-ash)] text-sm mt-4 max-w-md mx-auto">Strike when the shrinking cursed ring
+                    aligns with the target ring around the core. Each consecutive Black Flash raises the speed.</p>
+            </div>
+            <div class="bg-[var(--c-abyss)]/85 border border-[var(--c-accent)]/20 rounded-3xl p-6 md:p-10 backdrop-blur-md">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div class="flex items-center gap-6">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-[var(--c-ash)] font-display">Streak</p>
+                            <p id="bf-streak" class="font-heading text-4xl text-[var(--c-accent-glow)]">0</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-[var(--c-ash)] font-display">Best</p>
+                            <p id="bf-best" class="font-heading text-4xl text-[var(--c-bone)]">0</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-[var(--c-ash)] font-display">Speed</p>
+                            <p id="bf-speed" class="font-heading text-2xl text-[var(--c-crimson-glow)]">1.0x</p>
+                        </div>
+                    </div>
+                    <button type="button" id="bf-action-btn"
+                        class="px-6 py-3 rounded-full border border-[var(--c-accent)]/50 bg-[var(--c-accent)]/15 hover:bg-[var(--c-accent)]/30 text-xs font-display tracking-[0.2em] uppercase text-[var(--c-bone)] transition-colors duration-200">
+                        Start Trial
+                    </button>
+                </div>
+                <div id="bf-arena" class="bf-arena rounded-2xl relative flex items-center justify-center cursor-pointer"
+                    tabindex="0" role="button" aria-label="Black Flash timing arena">
+                    <div class="bf-target-ring" aria-hidden="true"></div>
+                    <div id="bf-shrink-ring" class="bf-shrink-ring" aria-hidden="true"></div>
+                    <div id="bf-core" class="bf-core" aria-hidden="true"></div>
+                    <div id="bf-sparks" class="bf-sparks" aria-hidden="true"></div>
+                    <p id="bf-status"
+                        class="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 max-w-full text-xs font-display tracking-[0.2em] uppercase text-[var(--c-ash)] text-center">
+                        Press Start or Click Arena
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-slash"></div>
+
+    <!-- ====================================================================================  -->
+    <!-- CHARACTERS: THE SORCERERS & THE CURSES (DATA-DRIVEN)                                   -->
     <!-- ====================================================================================  -->
     <section id="characters" class="relative py-28 md:py-40 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="The Sorcerers & The Curses — filterable roster of Tokyo/Kyoto sorcerers, cursed users, and Special Grade spirits.">
         <div class="max-w-7xl mx-auto px-6 md:px-12">
-            <div class="text-center mb-20">
+            <div class="text-center mb-12">
                 <p class="font-display text-[var(--c-accent)] tracking-[0.4em] uppercase text-xs mb-3 char-reveal">
                     Roster</p>
                 <h2 class="font-heading text-5xl md:text-7xl lg:text-8xl text-[var(--c-bone)] char-reveal scramble-heading"
@@ -543,164 +749,79 @@
                         class="text-[var(--c-crimson-glow)]">&amp;</span> THE CURSES</h2>
                 <div class="w-20 h-0.5 mx-auto mt-6 char-reveal"
                     style="background: linear-gradient(90deg, transparent, var(--c-accent), transparent);"></div>
-                <p class="text-[var(--c-ash)] text-sm mt-6 max-w-lg mx-auto char-reveal">Select a figure to reveal their
-                    cursed profile.</p>
+                <p class="text-[var(--c-ash)] text-sm mt-6 max-w-lg mx-auto char-reveal">Filter by faction or grade and
+                    select a figure to reveal their cursed profile.</p>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6" id="char-grid">
-                <!-- Gojo Satoru -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="gojo" data-name="Gojo Satoru"
-                    data-grade="Special Grade Sorcerer" data-technique="Limitless &amp; Six Eyes"
-                    data-domain="Unlimited Void (無量空処)"
-                    data-quote="&quot;Throughout Heaven and Earth, I alone am the honored one.&quot;"
-                    data-color="#3b82f6"
-                    data-desc="The strongest sorcerer alive. Gojo Satoru possesses the Limitless cursed technique combined with the Six Eyes — a combination not seen in four hundred years. His power is so immense that he single-handedly shifts the balance of power in the jujutsu world. His Domain, Unlimited Void, floods the target's mind with infinite information, rendering them paralyzed.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #0a0f1a, #0d1a30, #0a1428);">
-                        <img src="assets/char_gojo.webp" alt="Gojo Satoru" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#3b82f6]/10">無
-                            </div>
-                            <p class="text-[#3b82f6]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Infinity
-                            </p>
-                        </div>
+            <div class="flex flex-wrap justify-center gap-2 md:gap-3 mb-12" role="tablist"
+                aria-label="Filter character roster">
+                <button type="button" class="roster-filter-btn active" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="roster-filter-btn" data-filter="sorcerers" aria-pressed="false">Sorcerers</button>
+                <button type="button" class="roster-filter-btn" data-filter="curses" aria-pressed="false">Curses</button>
+                <button type="button" class="roster-filter-btn" data-filter="special" aria-pressed="false">Special Grade</button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" id="char-grid"></div>
+        </div>
+    </section>
+
+    <div class="section-slash"></div>
+
+    <!-- ====================================================================================  -->
+    <!-- QUIZ: WHICH SORCERER ARE YOU?                                                          -->
+    <!-- ====================================================================================  -->
+    <section id="sorcerer-quiz" class="relative py-24 md:py-36 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="Which Sorcerer Are You? — 7-question personality quiz matching your ethos to a Jujutsu Kaisen sorcerer.">
+        <div class="max-w-3xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-12">
+                <p class="font-display text-[var(--c-accent)] tracking-[0.4em] uppercase text-xs mb-3 char-reveal">
+                    Innate Soul</p>
+                <h2 class="font-heading text-5xl md:text-7xl text-[var(--c-bone)] char-reveal scramble-heading"
+                    data-final="WHICH SORCERER ARE YOU?">WHICH SORCERER<br>ARE YOU?</h2>
+                <p class="text-[var(--c-ash)] text-sm mt-4 max-w-md mx-auto">Answer 7 questions to uncover the cursed
+                    technique and sorcerer ethos that matches you.</p>
+            </div>
+            <div id="quiz-card"
+                class="bg-[var(--c-abyss)]/85 border border-[var(--c-accent)]/20 rounded-3xl p-6 md:p-10 backdrop-blur-md">
+                <div id="quiz-body"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-slash"></div>
+
+    <!-- ====================================================================================  -->
+    <!-- VERSUS MODE: CURSED STAT RADAR COMPARISON                                              -->
+    <!-- ====================================================================================  -->
+    <section id="versus-mode" class="relative py-24 md:py-36 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="Versus Mode — side-by-side fighter stat comparison rendered with a native Canvas 2D radar chart.">
+        <div class="max-w-5xl mx-auto px-6 md:px-12">
+            <div class="text-center mb-12">
+                <p class="font-display text-[var(--c-crimson-glow)] tracking-[0.4em] uppercase text-xs mb-3 char-reveal">
+                    Combat Analysis</p>
+                <h2 class="font-heading text-5xl md:text-7xl text-[var(--c-bone)] char-reveal scramble-heading"
+                    data-final="VERSUS MODE">VERSUS MODE</h2>
+                <p class="text-[var(--c-ash)] text-sm mt-4 max-w-md mx-auto">Compare any two fighters across Power,
+                    Speed, Technique, Durability, and Intelligence.</p>
+            </div>
+            <div class="bg-[var(--c-abyss)]/85 border border-[var(--c-accent)]/20 rounded-3xl p-6 md:p-10 backdrop-blur-md">
+                <div class="grid md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-[var(--c-charcoal)]/40 rounded-2xl p-4 border border-[var(--c-accent)]/25">
+                        <label for="vs-select-a"
+                            class="block text-[10px] uppercase tracking-[0.2em] font-display text-[var(--c-accent-glow)] mb-2">Fighter 01</label>
+                        <select id="vs-select-a"
+                            class="w-full bg-[var(--c-void)] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-[var(--c-bone)] font-display tracking-wide focus:outline-none focus:border-[var(--c-accent)]"></select>
                     </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#3b82f6]">Special Grade
-                        </p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Gojo Satoru</h3>
+                    <div class="bg-[var(--c-charcoal)]/40 rounded-2xl p-4 border border-[var(--c-crimson)]/25">
+                        <label for="vs-select-b"
+                            class="block text-[10px] uppercase tracking-[0.2em] font-display text-[var(--c-crimson-glow)] mb-2">Fighter 02</label>
+                        <select id="vs-select-b"
+                            class="w-full bg-[var(--c-void)] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-[var(--c-bone)] font-display tracking-wide focus:outline-none focus:border-[var(--c-crimson)]"></select>
                     </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#3b82f6;box-shadow:0 0 8px #3b82f6"></div>
                 </div>
-                <!-- Itadori Yuji -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="yuji" data-name="Itadori Yuji"
-                    data-grade="Grade 1 Sorcerer (Pending)" data-technique="Divergent Fist / Sukuna's Vessel"
-                    data-domain="—"
-                    data-quote="&quot;I don't know how I'll feel when I'm dead, but I don't want to regret the way I lived.&quot;"
-                    data-color="#f59e0b"
-                    data-desc="A first-year at Tokyo Jujutsu High and the vessel of Ryomen Sukuna. Yuji possesses superhuman physical abilities and an unwavering moral compass. After consuming Sukuna's finger, he was sentenced to death — but given a stay of execution to consume all twenty fingers before his end.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #1a1005, #201508, #1a0f05);">
-                        <img src="assets/char_yuji.webp" alt="Itadori Yuji" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#f59e0b]/10">虎
-                            </div>
-                            <p class="text-[#f59e0b]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Tiger</p>
-                        </div>
+                <div class="grid md:grid-cols-5 gap-8 items-center">
+                    <div class="md:col-span-3 flex justify-center">
+                        <canvas id="vs-radar-canvas" class="max-w-full" aria-label="Fighter comparison radar chart"></canvas>
                     </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#f59e0b]">Sukuna's
-                            Vessel</p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Itadori Yuji</h3>
-                    </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#f59e0b;box-shadow:0 0 8px #f59e0b"></div>
-                </div>
-                <!-- Fushiguro Megumi -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="megumi"
-                    data-name="Fushiguro Megumi" data-grade="Grade 2 Sorcerer" data-technique="Ten Shadows Technique"
-                    data-domain="Chimera Shadow Garden (嵌合暗翳庭)"
-                    data-quote="&quot;I will save people unequally. I'll save only those I want to save.&quot;"
-                    data-color="#6366f1"
-                    data-desc="Heir to the Zenin clan's coveted Ten Shadows Technique, Megumi summons powerful shikigami from shadows. Despite his stoic exterior, he carries the weight of inherited expectations and a personal philosophy that sets him apart from traditional sorcerers. His incomplete Domain, Chimera Shadow Garden, floods the area in darkness.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #08081a, #0d0d28, #0a0a20);">
-                        <img src="assets/char_megumi.webp" alt="Fushiguro Megumi" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#6366f1]/10">影
-                            </div>
-                            <p class="text-[#6366f1]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Shadow</p>
-                        </div>
-                    </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#6366f1]">Ten Shadows
-                        </p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Fushiguro Megumi</h3>
-                    </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#6366f1;box-shadow:0 0 8px #6366f1"></div>
-                </div>
-                <!-- Kugisaki Nobara -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="nobara"
-                    data-name="Kugisaki Nobara" data-grade="Grade 3 Sorcerer" data-technique="Straw Doll Technique"
-                    data-domain="—"
-                    data-quote="&quot;I don't give a damn about 'men' and 'women'. I love myself when I'm pretty and when I'm strong.&quot;"
-                    data-color="#ec4899"
-                    data-desc="A first-year at Tokyo Jujutsu High hailing from the countryside. Nobara wields hammers and nails infused with cursed energy through her Straw Doll Technique, delivering damage from any distance. Fearless, brash, and unapologetically herself.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #1a0a14, #200d18, #1a0810);">
-                        <img src="assets/char_nobara.webp" alt="Kugisaki Nobara" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#ec4899]/10">釘
-                            </div>
-                            <p class="text-[#ec4899]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Nail</p>
-                        </div>
-                    </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#ec4899]">Straw Doll
-                        </p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Kugisaki Nobara</h3>
-                    </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#ec4899;box-shadow:0 0 8px #ec4899"></div>
-                </div>
-                <!-- Ryomen Sukuna -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="sukuna" data-name="Ryomen Sukuna"
-                    data-grade="King of Curses" data-technique="Dismantle &amp; Cleave / Shrine"
-                    data-domain="Malevolent Shrine (伏魔御厨子)" data-quote="&quot;Stand proud. You are strong.&quot;"
-                    data-color="#dc2626"
-                    data-desc="The undisputed King of Curses. Over a thousand years ago, Sukuna was a human sorcerer of unmatched power — so fearsome that after death, his cursed energy persisted in twenty indestructible fingers. His Malevolent Shrine is the only known domain requiring no barrier, attacking everything in its radius with relentless slashing.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #1a0505, #200808, #1a0808);">
-                        <img src="assets/char_sukuna.webp" alt="Ryomen Sukuna" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#dc2626]/10">宿
-                            </div>
-                            <p class="text-[#dc2626]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Sukuna</p>
-                        </div>
-                    </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#dc2626]">King of
-                            Curses</p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Ryomen Sukuna</h3>
-                    </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#dc2626;box-shadow:0 0 8px #dc2626"></div>
-                </div>
-                <!-- Mahito -->
-                <div class="char-card rounded-2xl aspect-[3/4] char-reveal" data-char="mahito" data-name="Mahito"
-                    data-grade="Special Grade Cursed Spirit" data-technique="Idle Transfiguration"
-                    data-domain="Self-Embodiment of Perfection (自閉円頓裹)"
-                    data-quote="&quot;What is the 'soul' to you?&quot;" data-color="#06b6d4"
-                    data-desc="Born from humanity's hatred and fear of each other, Mahito is a Special Grade Cursed Spirit with the terrifying ability to reshape souls — and by extension, bodies. Playful yet sadistic, he views humans as playthings and seeks to replace humanity with curses. His Domain guarantees a lethal soul-touch on contact.">
-                    <div class="char-asset-frame rounded-2xl"
-                        style="background: linear-gradient(135deg, #051a1a, #08202a, #051518);">
-                        <img src="assets/char_mahito.webp" alt="Mahito" width="400" height="533"
-                            class="w-full h-full object-cover object-top rounded-2xl" loading="lazy" decoding="async"
-                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                        <div class="char-asset-fallback" style="display:none;">
-                            <div class="text-[100px] md:text-[130px] font-heading leading-none text-[#06b6d4]/10">魂
-                            </div>
-                            <p class="text-[#06b6d4]/30 text-xs tracking-[0.3em] uppercase font-display mt-1">Soul</p>
-                        </div>
-                    </div>
-                    <div class="char-card-info">
-                        <p class="text-[10px] uppercase tracking-[0.3em] font-display mb-1 text-[#06b6d4]">Cursed Spirit
-                        </p>
-                        <h3 class="font-display text-lg md:text-xl text-[var(--c-bone)]">Mahito</h3>
-                    </div>
-                    <div class="absolute top-3 right-3 w-2 h-2 rounded-full z-10"
-                        style="background:#06b6d4;box-shadow:0 0 8px #06b6d4"></div>
+                    <div class="md:col-span-2 space-y-3" id="vs-stats-summary"></div>
                 </div>
             </div>
         </div>
@@ -710,7 +831,7 @@
     <div id="char-modal" class="char-modal" role="dialog" aria-modal="true" aria-labelledby="modal-name">
         <div class="char-modal-backdrop" id="modal-backdrop"></div>
         <div class="char-modal-content bg-[var(--c-abyss)] border border-[var(--c-accent)]/10 rounded-3xl overflow-hidden"
-            id="modal-content">
+            id="modal-content" tabindex="-1">
             <div class="h-1 w-full" id="modal-accent-bar"></div>
             <div class="p-8 md:p-10">
                 <div class="flex justify-between items-start mb-8">
@@ -752,6 +873,7 @@
     <!-- DAGON'S DOMAIN — LIGHT OCEAN THEME                                                     -->
     <!-- ====================================================================================  -->
     <section id="dagon-domain" class="relative py-28 md:py-40 overflow-hidden" style="min-height: 100vh;">
+        <meta itemprop="description" content="Horizon of the Captivating Skandha — showcase of Dagon's oceanic Domain Expansion.">
         <div class="max-w-5xl mx-auto px-6 md:px-12 relative z-10">
             <div class="text-center mb-20">
                 <p class="font-display tracking-[0.4em] uppercase text-xs mb-3 world-reveal dagon-eyebrow">
@@ -843,6 +965,7 @@
     <!-- THE JUJUTSU WORLD: CLANS, GRADES & SHIBUYA MAP                                        -->
     <!-- ====================================================================================  -->
     <section id="world" class="relative py-28 md:py-40 cursed-marks overflow-hidden">
+        <meta itemprop="description" content="The Jujutsu World — interactive Shibuya Incident battle map, Big Three Sorcerer Families, and grading pyramid.">
         <div class="max-w-6xl mx-auto px-6 md:px-12">
             <div class="text-center mb-20">
                 <p
@@ -894,20 +1017,28 @@
                             stroke-dasharray="8,8" />
 
                         <!-- Ward zones -->
-                        <polygon class="map-ward" id="ward-station"
+                        <polygon class="map-ward" id="ward-station" tabindex="0" role="button"
+                            aria-label="Shibuya Station — Underground"
                             points="480,300 800,300 820,380 800,480 480,480 460,380"
                             data-title="Shibuya Station — Underground"
                             data-desc="The epicenter. Gojo Satoru was lured underground and sealed inside the Prison Realm by Pseudo-Geto. Jogo, Hanami, and Choso engaged Gojo in a battle that shook the foundations." />
-                        <polygon class="map-ward" id="ward-dogenzaka"
+                        <polygon class="map-ward" id="ward-dogenzaka" tabindex="0" role="button"
+                            aria-label="Dogenzaka — West Gate"
                             points="80,260 440,260 450,375 420,490 60,480 40,360" data-title="Dogenzaka — West Gate"
                             data-desc="Nanami Kento led a squad of Grade 1 sorcerers through the western curtain. It was here that Nanami fought through waves of transfigured humans before his final, devastating encounter with Mahito." />
-                        <polygon class="map-ward" id="ward-meiji" points="350,80 930,80 900,280 380,280"
+                        <polygon class="map-ward" id="ward-meiji" tabindex="0" role="button"
+                            aria-label="Meiji-Dori — North Corridor"
+                            points="350,80 930,80 900,280 380,280"
                             data-title="Meiji-Dori — North Corridor"
                             data-desc="Yuji Itadori and Megumi Fushiguro fought through this corridor, engaging multiple cursed spirits. Megumi's Ten Shadows were pushed to their limit against a horde of Special Grade threats." />
-                        <polygon class="map-ward" id="ward-miyashita" points="840,280 1200,260 1240,460 830,490"
+                        <polygon class="map-ward" id="ward-miyashita" tabindex="0" role="button"
+                            aria-label="Miyashita Park — East Zone"
+                            points="840,280 1200,260 1240,460 830,490"
                             data-title="Miyashita Park — East Zone"
                             data-desc="Nobara Kugisaki engaged Mahito's double here in a fierce battle. Her Resonance technique proved critical — but at a devastating personal cost that changed the course of the war." />
-                        <polygon class="map-ward" id="ward-south" points="400,500 880,500 920,660 360,660"
+                        <polygon class="map-ward" id="ward-south" tabindex="0" role="button"
+                            aria-label="South Exit — Sukuna's Domain"
+                            points="400,500 880,500 920,660 360,660"
                             data-title="South Exit — Sukuna's Domain"
                             data-desc="After Sukuna was unleashed through Yuji's body, he expanded Malevolent Shrine across this entire zone — a barrier-less domain that slashed everything within a 200-meter radius. Hundreds of civilians perished in an instant." />
 
@@ -947,7 +1078,7 @@
                     data-final="THE BIG THREE SORCERER FAMILIES">THE BIG THREE SORCERER FAMILIES</h3>
                 <div class="grid md:grid-cols-3 gap-6 md:gap-8">
                     <div class="clan-card cursor-pointer bg-[var(--c-abyss)]/80 border border-[#3b82f6]/10 rounded-2xl p-8 text-center world-reveal group hover:border-[#3b82f6]/30 transition-all duration-500"
-                        data-name="Gojo Clan" data-grade="Big Three Sorcerer Families" data-color="#3b82f6"
+                        tabindex="0" role="button" data-name="Gojo Clan" data-grade="Big Three Sorcerer Families" data-color="#3b82f6"
                         data-desc="The Gojo clan is one of the Big Three Sorcerer Families, descended from Michizane Sugawara. They hold immense political power, almost entirely due to the existence of Satoru Gojo, the first in 400 years to inherit both the Limitless and the Six Eyes."
                         data-technique="Limitless &amp; Six Eyes" data-technique-label="Inherited Techniques"
                         data-domain="Satoru Gojo (Current Head)" data-domain-label="Key Members">
@@ -963,7 +1094,7 @@
                             Limitless</div>
                     </div>
                     <div class="clan-card cursor-pointer bg-[var(--c-abyss)]/80 border border-[#6366f1]/10 rounded-2xl p-8 text-center world-reveal group hover:border-[#6366f1]/30 transition-all duration-500"
-                        data-name="Zenin Clan" data-grade="Big Three Sorcerer Families" data-color="#6366f1"
+                        tabindex="0" role="button" data-name="Zenin Clan" data-grade="Big Three Sorcerer Families" data-color="#6366f1"
                         data-desc="A ruthless family obsessed with cursed technique supremacy. They rigidly value power and inherited techniques above all else, often ostracizing or abusing members who lack cursed energy (like Maki) or powerful innate techniques."
                         data-technique="Ten Shadows Technique, Projection Sorcery"
                         data-technique-label="Inherited Techniques"
@@ -980,7 +1111,7 @@
                             Shadows</div>
                     </div>
                     <div class="clan-card cursor-pointer bg-[var(--c-abyss)]/80 border border-[var(--c-crimson)]/10 rounded-2xl p-8 text-center world-reveal group hover:border-[var(--c-crimson)]/30 transition-all duration-500"
-                        data-name="Kamo Clan" data-grade="Big Three Sorcerer Families" data-color="#dc2626"
+                        tabindex="0" role="button" data-name="Kamo Clan" data-grade="Big Three Sorcerer Families" data-color="#dc2626"
                         data-desc="Masters of Blood Manipulation, the Kamo control their blood as a weapon. They value bloodlines deeply. Their history is heavily stained by the evil sorcerer Noritoshi Kamo from the Meiji Era, who created the Cursed Womb: Death Paintings."
                         data-technique="Blood Manipulation" data-technique-label="Inherited Techniques"
                         data-domain="Noritoshi Kamo (Student), Noritoshi Kamo (Ancestor), Choso"
@@ -1006,7 +1137,7 @@
                     and curses are classified by strength. The pyramid narrows as power ascends.</p>
                 <div class="flex flex-col items-center gap-3 md:gap-4">
                     <div class="grade-tier cursor-pointer bg-gradient-to-r from-[var(--c-accent)]/20 via-[var(--c-crimson)]/20 to-[var(--c-accent)]/20 border border-[var(--c-accent)]/30 rounded-xl px-6 md:px-10 py-5 w-full max-w-[260px] text-center world-reveal"
-                        data-name="Special Grade" data-grade="Jujutsu Sorcerer Classification" data-color="#8b5cf6"
+                        tabindex="0" role="button" data-name="Special Grade" data-grade="Jujutsu Sorcerer Classification" data-color="#8b5cf6"
                         data-desc="Capable of mass destruction. A single individual at this level can destabilize the entire balance of the jujutsu world. These beings possess cursed energy and techniques so vast they are classified beyond all standard tiers."
                         data-technique="Immeasurable — capable of reshaping reality, creating pocket dimensions, and overwhelming entire armies."
                         data-technique-label="Estimated Power Level"
@@ -1019,7 +1150,7 @@
                             level</p>
                     </div>
                     <div class="grade-tier cursor-pointer bg-[var(--c-charcoal)]/60 border border-[var(--c-crimson)]/20 rounded-xl px-6 md:px-10 py-4 w-full max-w-[360px] text-center world-reveal"
-                        data-name="Grade 1" data-grade="Jujutsu Sorcerer Classification" data-color="#dc2626"
+                        tabindex="0" role="button" data-name="Grade 1" data-grade="Jujutsu Sorcerer Classification" data-color="#dc2626"
                         data-desc="Elite sorcerers authorized for the most dangerous missions. Can independently handle high-threat cursed spirits. Requires nomination and approval from multiple Grade 1 sorcerers."
                         data-technique="Extremely High — can solo powerful cursed spirits and handle multiple simultaneous threats."
                         data-technique-label="Estimated Power Level"
@@ -1031,7 +1162,7 @@
                             missions</p>
                     </div>
                     <div class="grade-tier cursor-pointer bg-[var(--c-charcoal)]/40 border border-[var(--c-ash)]/10 rounded-xl px-6 md:px-10 py-4 w-full max-w-[440px] text-center world-reveal"
-                        data-name="Semi-Grade 1" data-grade="Jujutsu Sorcerer Classification" data-color="#a78bfa"
+                        tabindex="0" role="button" data-name="Semi-Grade 1" data-grade="Jujutsu Sorcerer Classification" data-color="#a78bfa"
                         data-desc="Sorcerers nominated for Grade 1 status but pending formal evaluation by Jujutsu Headquarters. They demonstrate Grade 1 potential but have not yet been officially promoted."
                         data-technique="Very High — approaching elite combat capability, often only lacking formal recognition."
                         data-technique-label="Estimated Power Level"
@@ -1041,7 +1172,7 @@
                         <p class="text-[var(--c-ash)] text-xs mt-1">準一級 — Jun Ikkyū</p>
                     </div>
                     <div class="grade-tier cursor-pointer bg-[var(--c-charcoal)]/30 border border-[var(--c-ash)]/10 rounded-xl px-6 md:px-10 py-4 w-full max-w-[520px] text-center world-reveal"
-                        data-name="Grade 2" data-grade="Jujutsu Sorcerer Classification" data-color="#a3a3a3"
+                        tabindex="0" role="button" data-name="Grade 2" data-grade="Jujutsu Sorcerer Classification" data-color="#a3a3a3"
                         data-desc="Competent field sorcerers handling moderate-level cursed spirits. Possess solid tactical ability and reliable cursed technique usage. Form the backbone of Jujutsu Society's operational force."
                         data-technique="High — reliable in standard field engagements, can handle Grade 2 curses independently."
                         data-technique-label="Estimated Power Level"
@@ -1051,7 +1182,7 @@
                         <p class="text-[var(--c-ash)]/80 text-xs mt-1">二級 — Nikyū</p>
                     </div>
                     <div class="grade-tier cursor-pointer bg-[var(--c-charcoal)]/20 border border-[var(--c-ash)]/5 rounded-xl px-6 md:px-10 py-3 w-full max-w-[600px] text-center world-reveal"
-                        data-name="Grade 3" data-grade="Jujutsu Sorcerer Classification" data-color="#737373"
+                        tabindex="0" role="button" data-name="Grade 3" data-grade="Jujutsu Sorcerer Classification" data-color="#737373"
                         data-desc="Junior sorcerers with developing skills. Can handle low-level threats independently but require backup for stronger adversaries. Typically recent graduates or promising students."
                         data-technique="Moderate — effective against Grade 3-4 curses, developing combat instincts."
                         data-technique-label="Estimated Power Level"
@@ -1061,7 +1192,7 @@
                         <p class="text-[var(--c-ash)]/60 text-xs mt-1">三級 — Sankyū</p>
                     </div>
                     <div class="grade-tier cursor-pointer bg-[var(--c-charcoal)]/10 border border-[var(--c-ash)]/5 rounded-xl px-6 md:px-10 py-3 w-full max-w-[680px] text-center world-reveal"
-                        data-name="Grade 4" data-grade="Jujutsu Sorcerer Classification" data-color="#525252"
+                        tabindex="0" role="button" data-name="Grade 4" data-grade="Jujutsu Sorcerer Classification" data-color="#525252"
                         data-desc="Entry-level classification. Minimal combat experience and cursed energy control. These sorcerers are typically new enrollees still learning to see and control cursed energy."
                         data-technique="Low — training-level capability. Requires supervision and support for any field mission."
                         data-technique-label="Estimated Power Level"
@@ -1083,11 +1214,37 @@
                 — A Fan-Built Experience</p>
             <p class="text-[var(--c-ash)]/30 text-[10px] tracking-wider">Jujutsu Kaisen is created by Gege Akutami.
                 Published by Shueisha. Animated by MAPPA. This site is a non-commercial fan project.</p>
+            <nav aria-label="Project and social links" class="flex flex-wrap items-center justify-center gap-4 mt-6">
+                <a href="https://github.com/Parth-n69/-Jujutsu-" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[var(--c-accent)]/25 text-[11px] font-display tracking-[0.18em] uppercase text-[var(--c-ash)] hover:text-[var(--c-bone)] hover:border-[var(--c-accent)]/60 transition-colors duration-300">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" clip-rule="evenodd"
+                            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+                    </svg>
+                    GitHub Repo
+                </a>
+                <a href="https://github.com/Parth-n69" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 text-[11px] font-display tracking-[0.18em] uppercase text-[var(--c-ash)] hover:text-[var(--c-bone)] hover:border-[var(--c-accent)]/60 transition-colors duration-300">
+                    @Parth-n69
+                </a>
+                <a href="#hero"
+                    class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 text-[11px] font-display tracking-[0.18em] uppercase text-[var(--c-ash)] hover:text-[var(--c-bone)] hover:border-[var(--c-accent)]/60 transition-colors duration-300">
+                    Top
+                </a>
+            </nav>
             <div class="w-12 h-0.5 mx-auto mt-6"
                 style="background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--c-accent) 30%, transparent), transparent);">
             </div>
         </div>
     </footer>
+
+    <!-- ==================== BACK TO TOP & KONAMI TOAST ==================== -->
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+    </button>
+    <div id="easter-toast" class="easter-toast" role="status" aria-live="polite"></div>
 
     <!-- ====================================================================================  -->
     <!-- PERFORMANCE-OPTIMIZED JAVASCRIPT ENGINE v2.0                                           -->

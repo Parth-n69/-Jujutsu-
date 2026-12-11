@@ -21,7 +21,7 @@
     --trail-b: 246;
 }
 
-/* Domain Expansion — crimson/dark red override */
+/* Domain Expansion — crimson/dark red override (Malevolent Shrine default) */
 .domain-expanded {
     --c-void: #0f0505;
     --c-abyss: #140808;
@@ -38,6 +38,42 @@
     --trail-b: 38;
 }
 
+/* Gojo's Unlimited Void — white/sky-blue cosmic void */
+.domain-expanded.domain-gojo {
+    --c-void: #030712;
+    --c-abyss: #071124;
+    --c-charcoal: #0f1f3d;
+    --c-slate: #172d54;
+    --c-purple: #38bdf8;
+    --c-purple-deep: #0284c7;
+    --c-purple-glow: #e0f2fe;
+    --c-crimson: #60a5fa;
+    --c-crimson-glow: #bae6fd;
+    --c-accent: #38bdf8;
+    --c-accent-glow: #e0f2fe;
+    --trail-r: 56;
+    --trail-g: 189;
+    --trail-b: 248;
+}
+
+/* Megumi's Chimera Shadow Garden — abyssal dark shadows */
+.domain-expanded.domain-megumi {
+    --c-void: #04040a;
+    --c-abyss: #080814;
+    --c-charcoal: #121226;
+    --c-slate: #1c1b3a;
+    --c-purple: #6366f1;
+    --c-purple-deep: #4338ca;
+    --c-purple-glow: #818cf8;
+    --c-crimson: #4f46e5;
+    --c-crimson-glow: #a5b4fc;
+    --c-accent: #6366f1;
+    --c-accent-glow: #818cf8;
+    --trail-r: 99;
+    --trail-g: 102;
+    --trail-b: 241;
+}
+
 *,
 *::before,
 *::after {
@@ -49,6 +85,7 @@ html {
     scrollbar-color: var(--c-accent) var(--c-void);
     cursor: auto;
     scroll-behavior: smooth;
+    overflow-x: hidden;
 }
 
 ::-webkit-scrollbar {
@@ -455,10 +492,13 @@ body {
     filter: drop-shadow(0 0 0px transparent);
 }
 
-.map-ward:hover {
+.map-ward:hover,
+.map-ward:focus-visible,
+.map-ward.active {
     fill: rgba(139, 92, 246, 0.25);
     stroke: rgba(139, 92, 246, 0.7);
     filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.3));
+    outline: none;
 }
 
 .domain-expanded .map-ward {
@@ -466,9 +506,12 @@ body {
     stroke: rgba(220, 38, 38, 0.25);
 }
 
-.domain-expanded .map-ward:hover {
+.domain-expanded .map-ward:hover,
+.domain-expanded .map-ward:focus-visible,
+.domain-expanded .map-ward.active {
     fill: rgba(220, 38, 38, 0.22);
     stroke: rgba(220, 38, 38, 0.6);
+    outline: none;
 }
 
 .map-tooltip {
@@ -482,7 +525,7 @@ body {
     transform: translateY(5px);
     transition: opacity 0.2s ease, transform 0.2s ease;
     z-index: 10;
-    max-width: 280px;
+    max-width: min(280px, calc(100% - 24px));
     backdrop-filter: blur(8px);
 }
 
@@ -760,11 +803,18 @@ body {
     border: 1px solid var(--dagon-badge-alt-border);
 }
 
-/* ========== DOMAIN OVERRIDE MALEVOLENT SHRINE ========== */
-
-.domain-shrine-texture {
+/* ========== DOMAIN OVERRIDES (SHRINE / VOID / SHADOW) ========== */
+.domain-shrine-texture,
+.domain-void-noise,
+.domain-shadow-texture,
+.domain-radial-overlay,
+.domain-conic-overlay {
     position: absolute;
     inset: 0;
+    pointer-events: none;
+}
+
+.domain-shrine-texture {
     background:
         repeating-linear-gradient(0deg,
             transparent,
@@ -777,6 +827,346 @@ body {
             rgba(220, 38, 38, 0.03) 40px,
             rgba(220, 38, 38, 0.03) 41px);
     animation: shrineShift 20s linear infinite;
+}
+
+.domain-radial-overlay {
+    background: radial-gradient(ellipse at center, rgba(220, 38, 38, 0.15) 0%, rgba(15, 5, 5, 0.9) 70%);
+}
+
+.domain-conic-overlay {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(127, 29, 29, 0.03) 2deg, transparent 4deg);
+    animation: shrineShift 30s linear infinite;
+}
+
+.domain-void-noise {
+    opacity: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)' opacity='0.14'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+}
+
+.domain-shadow-texture {
+    opacity: 0;
+    background:
+        radial-gradient(circle at 20% 80%, rgba(67, 56, 202, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+        linear-gradient(180deg, #030308 0%, #070716 60%, #020205 100%);
+}
+
+.domain-gojo #env-domain-override {
+    background: linear-gradient(180deg, #020617 0%, #06132b 45%, #0c2247 75%, #020617 100%);
+}
+
+.domain-gojo .domain-shrine-texture {
+    opacity: 0;
+}
+
+.domain-gojo .domain-void-noise {
+    opacity: 1;
+    animation: voidStatic 0.28s steps(2) infinite;
+}
+
+.domain-gojo .domain-radial-overlay {
+    background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.18) 0%, rgba(56, 189, 248, 0.1) 35%, rgba(2, 6, 23, 0.88) 78%);
+}
+
+.domain-gojo .domain-conic-overlay {
+    background: repeating-conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(224, 242, 254, 0.04) 2deg, transparent 5deg);
+}
+
+.domain-megumi #env-domain-override {
+    background: linear-gradient(180deg, #020206 0%, #050510 50%, #09091c 100%);
+}
+
+.domain-megumi .domain-shrine-texture {
+    opacity: 0;
+}
+
+.domain-megumi .domain-shadow-texture {
+    opacity: 1;
+}
+
+.domain-megumi .domain-radial-overlay {
+    background: radial-gradient(ellipse at center, rgba(99, 102, 241, 0.14) 0%, rgba(4, 4, 10, 0.94) 72%);
+}
+
+.domain-megumi .domain-conic-overlay {
+    opacity: 0.25;
+}
+
+.domain-expanded.domain-gojo #dagon-domain,
+.domain-expanded.domain-megumi #dagon-domain {
+    --dagon-eyebrow: var(--c-accent-glow);
+    --dagon-accent: var(--c-accent);
+    --dagon-card-bg: rgba(8, 12, 24, 0.72);
+    --dagon-card-border: color-mix(in srgb, var(--c-accent) 30%, transparent);
+    --dagon-badge-bg: color-mix(in srgb, var(--c-accent) 15%, transparent);
+    --dagon-badge-color: var(--c-accent-glow);
+    --dagon-badge-border: color-mix(in srgb, var(--c-accent) 30%, transparent);
+}
+
+/* ========== LOADING SCREEN ========== */
+.loading-screen {
+    position: fixed;
+    inset: 0;
+    background: #0a0a0f;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.35s ease;
+}
+
+.loading-screen.fade-out {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.loading-kanji {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem;
+    color: var(--c-accent);
+    animation: flicker 1.5s infinite;
+}
+
+.loading-bar {
+    width: 200px;
+    height: 2px;
+    background: #1a1a2e;
+    margin-top: 1.5rem;
+    border-radius: 1px;
+    overflow: hidden;
+}
+
+.loading-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--c-accent), var(--c-crimson));
+    transition: width 0.25s ease;
+}
+
+/* ========== BLACK FLASH MINI-GAME ========== */
+.bf-arena {
+    height: 300px;
+    background: radial-gradient(circle at center, rgba(139, 92, 246, 0.08) 0%, rgba(10, 10, 15, 0.95) 70%);
+    border: 1px solid color-mix(in srgb, var(--c-accent) 20%, transparent);
+    overflow: hidden;
+    user-select: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bf-arena.bf-hit {
+    border-color: #dc2626;
+    box-shadow: 0 0 40px rgba(220, 38, 38, 0.35), inset 0 0 40px rgba(0, 0, 0, 0.9);
+}
+
+.bf-core {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0%, var(--c-crimson) 45%, #000 100%);
+    box-shadow: 0 0 18px var(--c-accent), 0 0 32px rgba(220, 38, 38, 0.5);
+    z-index: 3;
+}
+
+.bf-target-ring {
+    position: absolute;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 2px dashed color-mix(in srgb, var(--c-crimson-glow) 75%, transparent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--c-crimson) 25%, transparent);
+    z-index: 2;
+}
+
+.bf-shrink-ring {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    border: 3px solid var(--c-accent-glow);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--c-accent) 60%, transparent);
+    transform: scale(1);
+    opacity: 0;
+    z-index: 2;
+}
+
+.bf-sparks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.bf-spark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 20px;
+    background: linear-gradient(180deg, #dc2626, #000);
+    border-radius: 2px;
+    box-shadow: 0 0 8px #dc2626;
+    transform-origin: center;
+}
+
+/* ========== ROSTER FILTER TABS ========== */
+.roster-filter-btn {
+    padding: 0.45rem 1.15rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--c-accent) 25%, transparent);
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--c-ash);
+    background: rgba(13, 13, 20, 0.7);
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.roster-filter-btn:hover {
+    color: var(--c-bone);
+    border-color: var(--c-accent-glow);
+}
+
+.roster-filter-btn.active {
+    color: #fff;
+    background: color-mix(in srgb, var(--c-accent) 28%, transparent);
+    border-color: var(--c-accent);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--c-accent) 30%, transparent);
+}
+
+/* ========== QUIZ OPTIONS ========== */
+.quiz-option {
+    width: 100%;
+    text-align: left;
+    padding: 0.9rem 1.15rem;
+    border-radius: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(26, 26, 46, 0.45);
+    color: var(--c-bone);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.quiz-option:hover,
+.quiz-option:focus-visible {
+    border-color: var(--c-accent);
+    background: color-mix(in srgb, var(--c-accent) 16%, rgba(26, 26, 46, 0.6));
+    transform: translateX(4px);
+    outline: none;
+}
+
+/* ========== SPOILER BLUR TOGGLE ========== */
+.spoiler-content {
+    position: relative;
+}
+
+body:not(.spoilers-revealed) .spoiler-content:not(.revealed) {
+    cursor: pointer;
+}
+
+body:not(.spoilers-revealed) .spoiler-content:not(.revealed) > * {
+    filter: blur(7px);
+    user-select: none;
+    transition: filter 0.3s ease;
+}
+
+body:not(.spoilers-revealed) .spoiler-content:not(.revealed)::after {
+    content: 'Late-Arc Spoiler — Click to Reveal';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0.45rem 0.95rem;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--c-crimson) 55%, transparent);
+    background: rgba(10, 10, 15, 0.9);
+    color: var(--c-bone);
+    font-family: 'Oswald', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: calc(100% - 1rem);
+    text-align: center;
+    pointer-events: none;
+}
+
+/* ========== BACK TO TOP & KONAMI TOAST ========== */
+.back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.5rem;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--c-accent) 40%, transparent);
+    background: rgba(10, 10, 15, 0.88);
+    backdrop-filter: blur(10px);
+    color: var(--c-bone);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 99985;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+}
+
+.back-to-top.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+.back-to-top:hover {
+    border-color: var(--c-accent-glow);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--c-accent) 35%, transparent);
+}
+
+.easter-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translate(-50%, 16px);
+    padding: 0.65rem 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--c-accent);
+    background: rgba(10, 10, 15, 0.95);
+    color: var(--c-bone);
+    font-family: 'Oswald', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    z-index: 100000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    max-width: calc(100vw - 2rem);
+    text-align: center;
+}
+
+.easter-toast.visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+@keyframes voidStatic {
+    0% {
+        transform: translate(0, 0);
+    }
+    50% {
+        transform: translate(-12px, 8px);
+    }
+    100% {
+        transform: translate(8px, -10px);
+    }
 }
 
 @keyframes shrineShift {
@@ -889,6 +1279,7 @@ body {
 
     .energy-particle,
     .shatter-piece,
+    .bf-spark,
     #global-particle-canvas,
     #hero-canvas,
     #dagon-marine-canvas {

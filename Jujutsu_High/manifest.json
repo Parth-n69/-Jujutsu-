@@ -1,0 +1,29 @@
+{
+  "name": "The Jujutsu Compendium",
+  "short_name": "JJK Compendium",
+  "description": "An immersive non-commercial Jujutsu Kaisen fan compendium featuring story timelines, cursed techniques, interactive roster, quiz, versus radar, and Domain Expansion modes.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0a0f",
+  "theme_color": "#1a0b2e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/favicon_32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
